@@ -1,0 +1,10 @@
+{
+  "name": "web-portfolio",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --filter design-landing-statue dev",
+    "dev:statue": "pnpm --filter design-landing-statue dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint"
+  }
+}
