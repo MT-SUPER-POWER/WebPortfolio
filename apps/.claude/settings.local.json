@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git -C design-landing-statue branch --show-current)",
+      "Bash(git -C design-landing-statue log --oneline -3)"
+    ]
+  }
+}

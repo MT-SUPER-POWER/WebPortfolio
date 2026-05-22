@@ -1,6 +1,3 @@
 [submodule "apps/design-landing-statue"]
 	path = apps/design-landing-statue
 	url = https://github.com/MT-SUPER-POWER/design-landing-statue.git
-[submodule "apps/scopify-mobile"]
-	path = apps/scopify-mobile
-	url = https://github.com/MT-SUPER-POWER/scopify-mobile.git
