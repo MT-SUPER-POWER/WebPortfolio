@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { ArrowRight, Play, ShoppingCart, CreditCard, BarChart2, Search, ChevronDown, CheckCircle2 } from 'lucide-react';
 
 // ===== Figma Assets (2026 最新云端无损图源) =====
@@ -11,8 +11,6 @@ const imgS2Bg = "https://www.figma.com/api/mcp/asset/60d01b80-aed4-4473-9cff-a15
 const imgS2Venus = "https://www.figma.com/api/mcp/asset/b5a4e687-5a9b-4a9a-b1f8-991f54a40b18";
 const imgS2Angel = "https://www.figma.com/api/mcp/asset/d2f227d2-867d-4b53-9567-6a15f8815cd0";
 const imgS3Bg = "https://www.figma.com/api/mcp/asset/54623382-3e1b-4f40-baa0-9eea40ad665b";
-const imgS3Far = "https://www.figma.com/api/mcp/asset/b7dd9b56-e274-49f7-bf00-ad3f127fcb38";
-const imgS3Close = "https://www.figma.com/api/mcp/asset/69951371-8db0-4a3f-8c07-2142d2ac9f02";
 const imgS4Bg = "https://www.figma.com/api/mcp/asset/bc6d2c5f-c2e4-4690-8687-39305bfc5f1d";
 const imgS4Island1 = "/landings/section4/island 1.png";
 const imgS4Island2 = "/landings/section4/island 2.png";
@@ -23,7 +21,13 @@ const imgS5Main = "https://www.figma.com/api/mcp/asset/04cd5b03-6ba7-4f64-8018-3
 
 // ===== Configs & Data =====
 const NAV_LINKS = ['Editions', 'Solutions', 'Resources', 'Developers', 'Company', 'Pricing'];
-const SIDEBAR_ITEMS = ['Sidekick', 'Agents', 'Online', 'Retail', 'Marketing', 'Checkout', 'Shop App', 'Shopify'];
+const SIDEBAR_ITEMS = [
+  { label: 'Hero', id: 'section-hero' },
+  { label: 'Platform', id: 'section-venus' },
+  { label: 'Stories', id: 'section-archway' },
+  { label: 'Solutions', id: 'section-islands' },
+  { label: 'Begin', id: 'section-cta' },
+];
 const FEATURES = [
   { img: imgS4Island1, title: 'Design without limits', desc: 'Build beautiful storefronts with total creative freedom.' },
   { img: imgS4Island2, title: 'Work together in real time', desc: 'Collaborate seamlessly with your team or community.' },
@@ -40,6 +44,9 @@ const ISLANDS_CONFIG = [
 
 export default function App() {
   const [isScrolled, setIsScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState('section-hero');
+  const [videoPlaying, setVideoPlaying] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50);
@@ -51,23 +58,40 @@ export default function App() {
       document.documentElement.style.setProperty('--my', String(y));
     };
 
-    const observer = new IntersectionObserver((entries) => {
+    // 入场动画 observer
+    const revealObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           entry.target.classList.add('is-revealed');
-          observer.unobserve(entry.target);
+          revealObserver.unobserve(entry.target);
         }
       });
     }, { threshold: 0.1, rootMargin: "0px 0px -50px 0px" });
 
-    document.querySelectorAll('.reveal-section').forEach((el) => observer.observe(el));
+    document.querySelectorAll('.reveal-section').forEach((el) => revealObserver.observe(el));
+
+    // 右侧导航 active 状态 observer
+    const sectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          setActiveSection(entry.target.id);
+        }
+      });
+    }, { threshold: 0.4, rootMargin: "-10% 0px -10% 0px" });
+
+    SIDEBAR_ITEMS.forEach(({ id }) => {
+      const el = document.getElementById(id);
+      if (el) sectionObserver.observe(el);
+    });
+
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
 
     return () => {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('mousemove', handleMouseMove);
-      observer.disconnect();
+      revealObserver.disconnect();
+      sectionObserver.disconnect();
     };
   }, []);
 
@@ -111,6 +135,32 @@ export default function App() {
           0%, 100% { opacity: 0.25; transform: scale(1); filter: blur(50px); }
           50% { opacity: 0.5; transform: scale(1.25); filter: blur(65px); }
         }
+        /* Section 5 雕像破土而出 + 神性降临 */
+        @keyframes emerge-divine {
+          0%   { transform: translateY(100px) scale(0.92); filter: brightness(0.35) blur(4px); opacity: 0; }
+          40%  { transform: translateY(-8px) scale(1.02); filter: brightness(1.2) blur(0px); opacity: 1; }
+          70%  { transform: translateY(4px) scale(0.99); filter: brightness(1.1) blur(0px); opacity: 1; }
+          100% { transform: translateY(0px) scale(1); filter: brightness(1) blur(0px); opacity: 1; }
+        }
+        @keyframes emerge-glow {
+          0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+          30%  { opacity: 0.7; transform: translate(-50%, -50%) scale(1.3); }
+          60%  { opacity: 0.3; transform: translate(-50%, -50%) scale(0.9); }
+          100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+        }
+        .animate-emerge-divine {
+          animation: emerge-divine 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+          animation-play-state: paused;
+        }
+        .animate-emerge-glow {
+          animation: emerge-glow 1.8s ease-out forwards;
+          animation-play-state: paused;
+        }
+        .reveal-section.is-revealed .animate-emerge-divine,
+        .reveal-section.is-revealed .animate-emerge-glow {
+          animation-play-state: running;
+        }
+
         @keyframes bounce-slow {
           0%, 100% { transform: translateY(0px) rotate(90deg); }
           50% { transform: translateY(8px) rotate(90deg); }
@@ -173,14 +223,13 @@ export default function App() {
       `}} />
 
       {/* Navigation */}
-      <nav className={`fixed top-0 w-full z-50 transition-all duration-700 ${isScrolled ? 'bg-[#151210]/90 backdrop-blur-xl border-b border-white/5 py-4 shadow-2xl' : 'bg-transparent py-8'} px-10 flex justify-between items-center`}>
+      <nav className={`fixed top-0 w-full z-50 transition-all duration-700 ${isScrolled ? 'py-4' : 'py-8'} px-10 flex justify-between items-center`}>
         <div className="flex items-center space-x-12">
-          <div className="flex items-center space-x-2.5 font-bold text-base cursor-pointer group">
-            <div className="w-5.5 h-5.5 bg-gradient-to-br from-amber-500 to-amber-700 rounded-sm flex items-center justify-center shadow-lg">
-              <div className="w-2.5 h-2.5 bg-white rounded-full shadow-inner" />
-            </div>
-            <span className="tracking-[0.05em] text-[#f4f0e8]">Aegean Editions</span>
-            <span className="text-amber-200/40 text-xs font-normal ml-1 font-serif italic">Summer '26</span>
+          <div className="cursor-pointer group">
+            <span className="font-serif text-xl tracking-[0.06em] text-[#f4f0e8] italic font-bold">
+              Aegean <span className="not-italic font-extrabold">Editions</span>
+            </span>
+            <span className="text-amber-200/40 text-[11px] font-light ml-2 font-sans tracking-[0.25em] uppercase">Summer '26</span>
           </div>
           <div className="hidden md:flex items-center space-x-8 text-xs tracking-[0.15em] uppercase font-semibold">
             <button className="flex items-center text-amber-50/60 hover:text-white transition-colors">
@@ -200,7 +249,7 @@ export default function App() {
       </nav>
 
       {/* ===== Section 1: Hero ===== */}
-      <section className="relative w-full min-h-[100svh] overflow-hidden flex items-center reveal-section snap-start snap-always bg-[#0d0f0d]">
+      <section id="section-hero" className="relative w-full min-h-[100svh] overflow-hidden flex items-center reveal-section snap-start snap-always bg-[#0d0f0d]">
         {/* 背景静止图 */}
         <div className="absolute inset-0">
           <img
@@ -242,15 +291,25 @@ export default function App() {
           <div className="max-w-[26rem] flex flex-col justify-between h-[82svh] pt-[12svh] pb-[16svh] pointer-events-auto">
 
             {/* 标题与描述 */}
-            <div className="reveal-item reveal-up delay-200 space-y-5">
+            <div className="reveal-item reveal-up delay-200">
+              <div className="flex items-center gap-4 mb-6">
+                <span className="font-sans text-[9px] font-bold tracking-[0.35em] uppercase text-amber-500/50">Summer 2026</span>
+                <span className="h-px flex-1 bg-gradient-to-r from-amber-500/20 to-transparent" />
+              </div>
               <h1
-                className="font-serif text-[clamp(4.25rem,6.2vw,7.25rem)] leading-[0.85] text-[#fff8ea] drop-shadow-[0_18px_40px_rgba(0,0,0,0.55)] select-none"
-                style={{ letterSpacing: '-0.03em' }}
+                className="font-serif text-[clamp(4.25rem,6.2vw,7.25rem)] leading-[0.82] text-[#fff8ea] drop-shadow-[0_18px_40px_rgba(0,0,0,0.55)] select-none"
+                style={{ letterSpacing: '-0.04em' }}
               >
-                The<br />Hellenic<br />Edit
+                <span className="italic font-light">The</span><br />
+                Hellenic<br />
+                <span className="italic font-light">Edit</span>
               </h1>
-              <p className="max-w-[18rem] text-sm md:text-[15px] font-light leading-relaxed text-[#f4e8d3]/80 tracking-wide">
-                Timeless taste<br />meets modern discovery.
+              <div className="flex items-center gap-3 mt-8 mb-4">
+                <span className="w-8 h-px bg-amber-400/40" />
+                <span className="font-sans text-[11px] font-semibold tracking-[0.25em] uppercase text-amber-200/60">Edition N°1</span>
+              </div>
+              <p className="max-w-[16rem] text-sm md:text-[15px] font-light leading-relaxed text-[#f4e8d3]/70 tracking-wide">
+                Timeless taste meets<br />modern discovery.
               </p>
             </div>
 
@@ -267,26 +326,6 @@ export default function App() {
               </button>
             </div>
 
-            {/* 垂直导航菜单 */}
-            <div className="hidden md:flex flex-col space-y-2.5 text-[10px] font-bold tracking-[0.25em] uppercase text-white/45 border-l border-white/5 pl-4 ml-1 reveal-item reveal-up delay-400">
-              {SIDEBAR_ITEMS.map((item) => {
-                const isActive = item === 'Shopify';
-                return (
-                  <button
-                    key={item}
-                    type="button"
-                    className={`w-fit text-left transition-all duration-300 ${
-                      isActive
-                        ? 'text-[#f4e8d3] font-bold opacity-100 drop-shadow-[0_0_8px_rgba(244,232,211,0.3)]'
-                        : 'hover:text-white hover:opacity-100'
-                    }`}
-                  >
-                    {item}
-                  </button>
-                );
-              })}
-            </div>
-
           </div>
         </div>
 
@@ -297,8 +336,28 @@ export default function App() {
         </div>
       </section>
 
+      {/* 右侧浮动段导航 */}
+      <nav className="hidden md:flex fixed right-6 top-1/2 -translate-y-1/2 z-50 flex-col items-end gap-5">
+        {SIDEBAR_ITEMS.map((item) => {
+          const isActive = activeSection === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth' })}
+              className="group flex items-center gap-3 transition-all duration-500"
+            >
+              <span className={`text-[10px] font-bold tracking-[0.2em] uppercase transition-all duration-500 ${isActive ? 'text-amber-200 opacity-100' : 'text-white/30 opacity-0 group-hover:opacity-100'}`}>
+                {item.label}
+              </span>
+              <span className={`block w-2 h-2 rounded-full transition-all duration-500 ${isActive ? 'bg-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.6)] scale-125' : 'bg-white/20 group-hover:bg-white/50'}`} />
+            </button>
+          );
+        })}
+      </nav>
+
       {/* ===== Section 2: Venus ===== */}
-      <section className="relative w-full min-h-[100svh] overflow-hidden flex items-center reveal-section snap-start snap-always bg-[#110e0c]">
+      <section id="section-venus" className="relative w-full min-h-[100svh] overflow-hidden flex items-center reveal-section snap-start snap-always bg-[#110e0c]">
         <div className="absolute inset-0 reveal-item reveal-scale-up">
           <img src={imgS2Bg} alt="" className="w-full h-full object-cover opacity-80" style={getParallax(12, 12, 1.05)} />
         </div>
@@ -317,13 +376,13 @@ export default function App() {
           <div className="absolute top-[50%] left-[68%] w-[850px] h-[850px] -translate-x-1/2 -translate-y-1/2 pointer-events-none reveal-item reveal-scale delay-700 z-0 hidden md:block">
             <div className="absolute inset-0" style={{ transform: 'rotateX(68deg) rotateY(-18deg)', transformStyle: 'preserve-3d' }}>
               <div className="w-full h-full rounded-full border-[1.5px] border-amber-400/20 animate-orbit-cw relative shadow-[0_0_20px_rgba(251,191,36,0.05)]">
-                 <div className="absolute top-[12%] right-[12%] w-2 h-2 bg-amber-400 rounded-full shadow-[0_0_12px_rgba(251,191,36,1)]" />
+                <div className="absolute top-[12%] right-[12%] w-2 h-2 bg-amber-400 rounded-full shadow-[0_0_12px_rgba(251,191,36,1)]" />
               </div>
             </div>
             <div className="absolute inset-[12%]" style={{ transform: 'rotateX(72deg) rotateY(15deg)', transformStyle: 'preserve-3d' }}>
               <div className="w-full h-full rounded-full border-[1px] border-white/10 animate-orbit-ccw relative">
-                 <div className="absolute bottom-[25%] left-[8%] w-1.5 h-1.5 bg-amber-100 rounded-full shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
-                 <div className="absolute top-[40%] right-[5%] w-1 h-1 bg-amber-300/40 rounded-full" />
+                <div className="absolute bottom-[25%] left-[8%] w-1.5 h-1.5 bg-amber-100 rounded-full shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
+                <div className="absolute top-[40%] right-[5%] w-1 h-1 bg-amber-300/40 rounded-full" />
               </div>
             </div>
           </div>
@@ -331,10 +390,14 @@ export default function App() {
 
         <div className="absolute inset-0 container mx-auto px-10 flex flex-col md:flex-row items-center z-20 pointer-events-none">
           <div className="w-full md:w-5/12 pr-0 relative pointer-events-auto reveal-item reveal-left delay-200">
-            <h2 className="text-5xl md:text-[80px] font-serif leading-[1.1] mb-8 text-transparent bg-clip-text bg-gradient-to-b from-white to-amber-100/70">
-              Built for a new<br />era of creators.
+            <div className="flex items-center gap-5 mb-10">
+              <span className="font-sans text-[80px] font-light leading-none text-white/5 select-none">02</span>
+              <span className="h-px flex-1 bg-gradient-to-r from-amber-500/20 to-transparent mt-4" />
+            </div>
+            <h2 className="text-5xl md:text-[80px] font-serif leading-[1.05] mb-8 text-transparent bg-clip-text bg-gradient-to-b from-white to-amber-100/70">
+              Built for<br /><span className="italic font-light">a new era</span><br />of creators.
             </h2>
-            <p className="text-xl text-amber-100/60 mb-12 max-w-md font-light leading-relaxed">
+            <p className="text-base md:text-lg text-amber-100/50 mb-12 max-w-md font-light leading-relaxed tracking-wide">
               Design, build, and grow your business with the most versatile commerce platform in the world.
             </p>
             <button className="flex items-center space-x-4 border border-white/10 rounded-full pl-2 pr-8 py-2 hover:bg-white/5 transition-all duration-500 group backdrop-blur-md">
@@ -403,54 +466,64 @@ export default function App() {
       </section>
 
       {/* ===== Section 3: Archway ===== */}
-      <section className="relative w-full min-h-[100svh] overflow-hidden flex items-center reveal-section snap-start snap-always bg-[#0a0807] border-y border-white/5">
+      <section id="section-archway" className="relative w-full min-h-[100svh] overflow-hidden flex items-center reveal-section snap-start snap-always bg-[#0a0807] border-y border-white/5">
         <div className="absolute inset-0 reveal-item reveal-scale-up">
-          <video autoPlay loop muted playsInline className="w-full h-full object-cover opacity-90 mix-blend-lighten">
+          <video
+            ref={videoRef}
+            muted
+            playsInline
+            onEnded={() => setVideoPlaying(false)}
+            className={`w-full h-full object-cover transition-all duration-1000 ${videoPlaying ? 'opacity-90 mix-blend-lighten' : 'opacity-40 mix-blend-darken grayscale-[30%]'}`}
+          >
             <source src="/landings/section3/video.mp4" type="video/mp4" />
           </video>
         </div>
-
-        {/* 背景神庙景深结构 */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full min-w-[1000px] max-w-[1920px] pointer-events-none z-10" style={{ aspectRatio: '1625/907' }}>
-          <div className="absolute w-[25.5%] top-[48.5%] left-[37.8%] reveal-item reveal-up delay-400">
-            <img src={imgS3Far} alt="" className="w-full object-contain drop-shadow-2xl opacity-80" style={getParallax(10, 10)} />
-          </div>
-          <div className="absolute w-[29.6%] top-[42%] left-[50%] reveal-item reveal-up delay-600">
-            <img src={imgS3Close} alt="" className="w-full object-contain drop-shadow-2xl" style={getParallax(-15, -12)} />
-          </div>
-        </div>
+        {!videoPlaying && (
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0a0807] via-transparent to-[#0a0807]/80 z-[1]" />
+        )}
 
         <div className="absolute inset-0 container mx-auto px-10 flex items-center pointer-events-none z-20">
-          <div className="pointer-events-auto reveal-item reveal-right delay-200">
-            <div className="mb-6 text-[10px] font-bold tracking-[0.3em] text-amber-500/60 uppercase">Stories</div>
-            <h2 className="text-6xl md:text-8xl font-serif mb-8 text-transparent bg-clip-text bg-gradient-to-r from-white to-[#d4cfc5] leading-[1.1]">
-              Commerce<br />as art.
+          <div className="pointer-events-auto reveal-item reveal-right delay-200 max-w-lg">
+            <div className="flex items-center gap-4 mb-16">
+              <span className="font-sans text-[140px] font-light leading-none text-white/[0.04] select-none -ml-3">03</span>
+            </div>
+            <div className="flex items-center gap-4 mb-6">
+              <span className="w-6 h-px bg-amber-500/40" />
+              <span className="text-[10px] font-bold tracking-[0.3em] text-amber-400/60 uppercase">Stories</span>
+            </div>
+            <h2 className="text-6xl md:text-8xl font-serif mb-8 text-transparent bg-clip-text bg-gradient-to-r from-white to-[#d4cfc5] leading-[1.05]">
+              Commerce<br /><span className="italic font-light">as art.</span>
             </h2>
-            <p className="text-lg text-amber-50/50 mb-12 font-light max-w-sm tracking-wide">
-              Watch how brands are turning ideas into impact.
+            <p className="text-base md:text-lg text-amber-50/40 mb-12 font-light max-w-sm tracking-wide leading-relaxed">
+              Watch how brands are turning<br />ideas into impact.
             </p>
-            <button className="flex items-center space-x-4 group">
-              <span className="border border-white/20 rounded-full p-4 group-hover:bg-white group-hover:text-black group-hover:scale-110 transition-all duration-500 shadow-[0_0_20px_rgba(255,255,255,0)] group-hover:shadow-[0_0_30px_rgba(255,255,255,0.2)]">
-                <Play size={16} fill="currentColor" className="ml-0.5" />
-              </span>
-              <span className="text-sm font-medium tracking-widest uppercase border-b border-transparent group-hover:border-white transition-colors pb-1 text-white/80 group-hover:text-white">Watch the film</span>
-            </button>
-          </div>
-        </div>
-
-        {/* 电影级的中心播放按钮 */}
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-30">
-          <div className="relative pointer-events-auto group cursor-pointer reveal-item reveal-scale delay-800">
-            <div className="absolute inset-0 bg-white/10 rounded-full blur-xl group-hover:blur-2xl group-hover:bg-amber-100/20 transition-all duration-700" />
-            <button className="relative w-28 h-28 rounded-full border border-white/20 bg-black/20 backdrop-blur-md flex items-center justify-center group-hover:scale-110 group-hover:border-white/50 transition-all duration-700 shadow-2xl animate-float-1">
-              <Play size={36} className="text-white ml-2 opacity-70 group-hover:opacity-100 transition-opacity drop-shadow-lg" fill="currentColor" />
-            </button>
+            {!videoPlaying ? (
+              <button
+                onClick={() => { const v = videoRef.current; if (v) { v.play(); setVideoPlaying(true); } }}
+                className="flex items-center space-x-4 group"
+              >
+                <span className="border border-white/20 rounded-full p-4 group-hover:bg-white group-hover:text-black group-hover:scale-110 transition-all duration-500 shadow-[0_0_20px_rgba(255,255,255,0)] group-hover:shadow-[0_0_30px_rgba(255,255,255,0.2)]">
+                  <Play size={16} fill="currentColor" className="ml-0.5" />
+                </span>
+                <span className="text-sm font-medium tracking-widest uppercase text-white/80 group-hover:text-white transition-colors">Watch the film</span>
+              </button>
+            ) : (
+              <button
+                onClick={() => { const v = videoRef.current; if (v) { v.pause(); setVideoPlaying(false); } }}
+                className="flex items-center space-x-4 group"
+              >
+                <span className="border border-white/30 rounded-full p-4 group-hover:bg-white/10 group-hover:border-white/50 transition-all duration-500">
+                  <span className="block w-3.5 h-3.5 bg-white/70 rounded-sm group-hover:bg-white transition-colors" />
+                </span>
+                <span className="text-sm font-medium tracking-widest uppercase text-white/60 group-hover:text-white/90 transition-colors">Pause the film</span>
+              </button>
+            )}
           </div>
         </div>
       </section>
 
       {/* ===== Section 4: Islands ===== */}
-      <section className="relative w-full min-h-[100svh] overflow-hidden reveal-section snap-start snap-always bg-[#110e0c]">
+      <section id="section-islands" className="relative w-full min-h-[100svh] overflow-hidden reveal-section snap-start snap-always bg-[#110e0c]">
         <div className="absolute inset-0 reveal-item reveal-scale-up">
           <img src={imgS4Bg} alt="" className="w-full h-full object-cover opacity-20 mix-blend-screen" />
         </div>
@@ -468,9 +541,15 @@ export default function App() {
 
         <div className="absolute inset-0 container mx-auto px-10 flex flex-col justify-center z-20 pt-24 md:pt-0 pointer-events-none">
           <div className="pointer-events-auto reveal-item reveal-down delay-200">
-            <div className="mb-6 text-[10px] font-bold tracking-[0.3em] text-amber-500/60 uppercase">Everything in one place</div>
-            <h2 className="text-5xl md:text-6xl font-serif mb-16 md:mb-24 text-white max-w-2xl leading-[1.1] drop-shadow-xl">
-              Create. Collaborate.<br />Scale without limits.
+            <div className="flex items-center gap-5 mb-10">
+              <span className="font-sans text-[80px] font-light leading-none text-white/5 select-none">04</span>
+            </div>
+            <div className="flex items-center gap-4 mb-6">
+              <span className="w-6 h-px bg-amber-500/40" />
+              <span className="text-[10px] font-bold tracking-[0.3em] text-amber-400/60 uppercase">Everything in one place</span>
+            </div>
+            <h2 className="text-5xl md:text-7xl font-serif mb-16 md:mb-24 text-white max-w-3xl leading-[1.05] drop-shadow-xl">
+              Create.<br /><span className="italic font-light">Collaborate.</span><br />Scale without limits.
             </h2>
           </div>
 
@@ -478,6 +557,7 @@ export default function App() {
             {FEATURES.map((feature, j) => (
               <div key={j} className="group cursor-pointer reveal-item reveal-up flex flex-col" style={{ transitionDelay: `${600 + j * 150}ms` }}>
                 <div className="h-48 mb-6 rounded-2xl overflow-hidden relative shadow-[0_20px_40px_rgba(0,0,0,0.5)] border border-white/5 group-hover:border-white/15 transition-all duration-500">
+                  <span className="absolute top-4 left-4 z-10 font-sans text-[11px] font-bold text-white/20 tracking-wider">0{j + 1}</span>
                   <img src={feature.img} alt="" className="absolute inset-0 w-full h-full object-contain object-top transition-transform duration-1000 group-hover:scale-110 ease-out" />
                   <div className="absolute inset-0 bg-black/30 group-hover:bg-amber-900/10 transition-colors duration-700" />
                   <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-[#110e0c] via-[#110e0c]/70 to-transparent" />
@@ -496,7 +576,7 @@ export default function App() {
       </section>
 
       {/* ===== Section 5: CTA (保留 3D 鼠标视差) ===== */}
-      <section className="relative w-full min-h-[100svh] overflow-hidden flex items-end reveal-section snap-start snap-always bg-[#0a0807]">
+      <section id="section-cta" className="relative w-full min-h-[100svh] overflow-hidden flex items-end reveal-section snap-start snap-always bg-[#0a0807]">
         {/* 背景大图：带微幅鼠标同向视差 */}
         <div className="absolute inset-0 reveal-item reveal-scale-up">
           <img
@@ -508,13 +588,15 @@ export default function App() {
         </div>
         <div className="absolute inset-0 bg-gradient-to-t from-[#0a0807] via-[#0a0807]/60 to-transparent pointer-events-none z-0" />
 
-        {/* 悬浮人物：带大幅鼠标反向阻尼视差，创造极致 3D 景深 */}
+        {/* 悬浮人物：破土而出 + 神性辉光 */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full min-w-[1000px] max-w-[1920px] h-full pointer-events-none z-10" style={{ aspectRatio: '1625/907' }}>
-          <div className="absolute w-[60.6%] top-[42.7%] left-[21.5%] reveal-item reveal-up delay-500">
+          <div className="absolute w-[60.6%] top-[42.7%] left-[21.5%]">
+            {/* 金色辉光层 — 出场时收敛 */}
+            <div className="absolute top-1/2 left-1/2 w-[120%] h-[120%] rounded-full bg-[radial-gradient(ellipse,_rgba(251,191,36,0.25)_0%,_transparent_70%)] blur-xl mix-blend-screen animate-emerge-glow pointer-events-none" />
             <img
               src={imgS5Main}
               alt=""
-              className="w-full object-contain drop-shadow-[0_-20px_50px_rgba(0,0,0,0.5)] animate-float-1"
+              className="w-full object-contain drop-shadow-[0_-20px_50px_rgba(0,0,0,0.5)] animate-emerge-divine"
               style={getParallax(-16, -26)}
             />
           </div>
@@ -522,8 +604,12 @@ export default function App() {
 
         <div className="absolute inset-0 container mx-auto px-10 flex flex-col justify-end pb-24 md:pb-32 z-20 pointer-events-none">
           <div className="pointer-events-auto reveal-item reveal-up delay-200">
-            <h2 className="text-6xl md:text-[100px] font-serif leading-[0.95] mb-12 text-transparent bg-clip-text bg-gradient-to-t from-[#d4cfc5] to-white max-w-4xl drop-shadow-2xl">
-              The future<br />is yours to<br />shape.
+            <div className="flex items-center gap-4 mb-10">
+              <span className="w-8 h-px bg-amber-400/30" />
+              <span className="font-sans text-[10px] font-bold tracking-[0.3em] uppercase text-amber-300/50">Get started</span>
+            </div>
+            <h2 className="text-6xl md:text-[100px] font-serif leading-[0.9] mb-12 text-transparent bg-clip-text bg-gradient-to-t from-[#d4cfc5] to-white max-w-4xl drop-shadow-2xl">
+              The future<br />is yours<br /><span className="italic font-light">to shape.</span>
             </h2>
             <button className="flex items-center space-x-4 border border-white/30 rounded-full pl-2 pr-8 py-2.5 hover:bg-white hover:text-black transition-all duration-500 group w-fit shadow-[0_0_30px_rgba(255,255,255,0.1)] hover:shadow-[0_0_50px_rgba(255,255,255,0.3)]">
               <span className="bg-white/20 text-white rounded-full p-3 group-hover:bg-black group-hover:text-white transition-all duration-500">
@@ -538,12 +624,11 @@ export default function App() {
       {/* Footer */}
       <footer className="bg-[#0a0807] py-12 border-t border-white/5 relative z-10">
         <div className="container mx-auto px-10 flex flex-col md:flex-row justify-between items-center text-xs font-medium text-white/40">
-          <div className="flex items-center space-x-3 mb-8 md:mb-0 cursor-pointer group">
-            <div className="w-6 h-6 bg-gradient-to-br from-amber-600 to-amber-800 rounded-sm flex items-center justify-center shadow-lg group-hover:shadow-amber-600/40 transition-shadow">
-              <div className="w-3 h-3 bg-white rounded-full shadow-inner" />
-            </div>
-            <span className="text-white/90 font-bold text-sm tracking-wide">Shopify Editions</span>
-            <span className="ml-2 text-white/30 font-serif italic">Winter '26</span>
+          <div className="mb-8 md:mb-0 cursor-pointer group">
+            <span className="font-serif text-lg text-white/80 italic font-bold tracking-[0.06em]">
+              Aegean <span className="not-italic font-extrabold text-white/60">Editions</span>
+            </span>
+            <span className="ml-2 text-white/25 text-[10px] font-sans tracking-[0.25em] uppercase">Summer '26</span>
           </div>
           <div className="flex flex-wrap justify-center gap-x-10 gap-y-6 mb-8 md:mb-0 tracking-widest uppercase text-[10px]">
             {NAV_LINKS.map(link => (
