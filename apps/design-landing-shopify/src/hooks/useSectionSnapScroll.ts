@@ -1,9 +1,10 @@
-import { useEffect } from "react";
+import { type RefObject, useEffect } from "react";
 
 interface SectionSnapScrollOptions {
   sectionIds: string[];
   threshold?: number;
   lockDuration?: number;
+  containerRef?: RefObject<HTMLElement | null>;
 }
 
 const FOCUSABLE_SELECTOR =
@@ -15,11 +16,15 @@ function isEditableTarget(target: EventTarget | null) {
   );
 }
 
-function canScrollInside(target: EventTarget | null, direction: number) {
+function canScrollInside(
+  target: EventTarget | null,
+  direction: number,
+  container: HTMLElement,
+) {
   if (!(target instanceof HTMLElement)) return false;
 
   let el: HTMLElement | null = target;
-  while (el && el !== document.body) {
+  while (el && el !== container) {
     const style = window.getComputedStyle(el);
     const overflowY = style.overflowY;
     const isScrollable =
@@ -41,19 +46,27 @@ function canScrollInside(target: EventTarget | null, direction: number) {
   return false;
 }
 
-function getNearestSectionIndex(sections: HTMLElement[]) {
-  const viewportCenter = window.scrollY + window.innerHeight / 2;
+function getNearestSectionIndex(
+  sections: HTMLElement[],
+  container: HTMLElement,
+) {
+  const viewportCenter = container.scrollTop + container.clientHeight / 2;
+  const containerRect = container.getBoundingClientRect();
   let nearestIndex = 0;
   let nearestDistance = Number.POSITIVE_INFINITY;
 
-  sections.forEach((section, index) => {
-    const sectionCenter = section.offsetTop + section.offsetHeight / 2;
+  for (let i = 0; i < sections.length; i++) {
+    const section = sections[i];
+    const sectionRect = section.getBoundingClientRect();
+    const sectionTop =
+      sectionRect.top - containerRect.top + container.scrollTop;
+    const sectionCenter = sectionTop + section.offsetHeight / 2;
     const distance = Math.abs(sectionCenter - viewportCenter);
     if (distance < nearestDistance) {
       nearestDistance = distance;
-      nearestIndex = index;
+      nearestIndex = i;
     }
-  });
+  }
 
   return nearestIndex;
 }
@@ -62,8 +75,12 @@ export function useSectionSnapScroll({
   sectionIds,
   threshold = 90,
   lockDuration = 850,
+  containerRef,
 }: SectionSnapScrollOptions) {
   useEffect(() => {
+    const container = containerRef?.current;
+    if (!container) return;
+
     const sections = sectionIds
       .map((id) => document.getElementById(id))
       .filter((section): section is HTMLElement => Boolean(section));
@@ -102,7 +119,7 @@ export function useSectionSnapScroll({
     };
 
     const moveToSection = (direction: number) => {
-      const currentIndex = getNearestSectionIndex(sections);
+      const currentIndex = getNearestSectionIndex(sections, container);
       const nextIndex = Math.min(
         Math.max(currentIndex + direction, 0),
         sections.length - 1,
@@ -125,7 +142,7 @@ export function useSectionSnapScroll({
         return;
 
       const direction = Math.sign(event.deltaY);
-      if (canScrollInside(event.target, direction)) return;
+      if (canScrollInside(event.target, direction, container)) return;
 
       event.preventDefault();
       if (isLocked || direction === 0) return;
@@ -154,7 +171,7 @@ export function useSectionSnapScroll({
 
       const deltaY = touchStartY - currentY;
       const direction = Math.sign(deltaY);
-      if (canScrollInside(event.target, direction)) return;
+      if (canScrollInside(event.target, direction, container)) return;
 
       event.preventDefault();
       if (Math.abs(deltaY) >= threshold && direction !== 0) {
@@ -199,20 +216,24 @@ export function useSectionSnapScroll({
       }
     };
 
-    window.addEventListener("wheel", handleWheel, { passive: false });
-    window.addEventListener("touchstart", handleTouchStart, { passive: true });
-    window.addEventListener("touchmove", handleTouchMove, { passive: false });
-    window.addEventListener("touchend", handleTouchEnd, { passive: true });
+    container.addEventListener("wheel", handleWheel, { passive: false });
+    container.addEventListener("touchstart", handleTouchStart, {
+      passive: true,
+    });
+    container.addEventListener("touchmove", handleTouchMove, {
+      passive: false,
+    });
+    container.addEventListener("touchend", handleTouchEnd, { passive: true });
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
       clearWheelResetTimer();
       if (lockTimer) window.clearTimeout(lockTimer);
-      window.removeEventListener("wheel", handleWheel);
-      window.removeEventListener("touchstart", handleTouchStart);
-      window.removeEventListener("touchmove", handleTouchMove);
-      window.removeEventListener("touchend", handleTouchEnd);
+      container.removeEventListener("wheel", handleWheel);
+      container.removeEventListener("touchstart", handleTouchStart);
+      container.removeEventListener("touchmove", handleTouchMove);
+      container.removeEventListener("touchend", handleTouchEnd);
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [sectionIds, threshold, lockDuration]);
+  }, [sectionIds, threshold, lockDuration, containerRef]);
 }
