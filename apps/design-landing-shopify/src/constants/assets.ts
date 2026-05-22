@@ -1,0 +1,15 @@
+export const imgS1Bg = "/landing/bg-section1.png";
+export const imgS1Right = "/landing/person-right-s1.png";
+export const imgS1Left = "/landing/person-left-s1.png";
+export const imgS2Bg = "/landing/bg-section2.png";
+export const imgS2Venus = "/landing/venus.png";
+export const imgS2Angel = "/landing/angel.png";
+export const imgS3Bg = "/landing/bg-section3.png";
+export const videoS3Film = "/landing/section3/video.mp4";
+export const imgS4Bg = "/landing/bg-section4.png";
+export const imgS4Island1 = "/landing/section4/island 1.png";
+export const imgS4Island2 = "/landing/section4/island 2.png";
+export const imgS4Island3 = "/landing/section4/island 3.png";
+export const imgS4Island4 = "/landing/section4/island 4.png";
+export const imgS5Bg = "/landing/bg-section5.png";
+export const imgS5Main = "/landing/main-figure.png";
