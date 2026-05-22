@@ -46,6 +46,24 @@ function canScrollInside(
   return false;
 }
 
+function isOutsideSections(sections: HTMLElement[], container: HTMLElement) {
+  if (sections.length === 0) return true;
+  const first = sections[0];
+  const last = sections[sections.length - 1];
+  const cr = container.getBoundingClientRect();
+  const scrollBottom = container.scrollTop + container.clientHeight;
+
+  const firstTop =
+    first.getBoundingClientRect().top - cr.top + container.scrollTop;
+  const lastBottom =
+    last.getBoundingClientRect().top -
+    cr.top +
+    container.scrollTop +
+    last.offsetHeight;
+
+  return container.scrollTop < firstTop - 2 || scrollBottom > lastBottom + 2;
+}
+
 function getNearestSectionIndex(
   sections: HTMLElement[],
   container: HTMLElement,
@@ -143,9 +161,17 @@ export function useSectionSnapScroll({
 
       const direction = Math.sign(event.deltaY);
       if (canScrollInside(event.target, direction, container)) return;
+      if (isLocked || direction === 0) return;
+      if (isOutsideSections(sections, container)) return;
+
+      const currentIndex = getNearestSectionIndex(sections, container);
+      const atBoundary =
+        (currentIndex === 0 && direction < 0) ||
+        (currentIndex === sections.length - 1 && direction > 0);
+
+      if (atBoundary) return;
 
       event.preventDefault();
-      if (isLocked || direction === 0) return;
 
       wheelDelta += event.deltaY;
       clearWheelResetTimer();
@@ -172,6 +198,14 @@ export function useSectionSnapScroll({
       const deltaY = touchStartY - currentY;
       const direction = Math.sign(deltaY);
       if (canScrollInside(event.target, direction, container)) return;
+      if (isOutsideSections(sections, container)) return;
+
+      const currentIndex = getNearestSectionIndex(sections, container);
+      const atBoundary =
+        (currentIndex === 0 && direction < 0) ||
+        (currentIndex === sections.length - 1 && direction > 0);
+
+      if (atBoundary) return;
 
       event.preventDefault();
       if (Math.abs(deltaY) >= threshold && direction !== 0) {

@@ -38,7 +38,7 @@ export default function App() {
 
       <ScrollArea
         className="h-svh"
-        viewportClassName="snap-y snap-mandatory"
+        viewportClassName="snap-y snap-proximity"
         viewportRef={viewportRef}
       >
         <HeroSection />

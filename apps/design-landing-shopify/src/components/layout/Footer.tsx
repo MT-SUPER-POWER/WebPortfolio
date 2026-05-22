@@ -2,7 +2,7 @@ import { NAV_LINKS } from "@/constants/nav";
 
 export function Footer() {
   return (
-    <footer className="bg-[#0a0807] py-12 border-t border-white/5 relative z-10">
+    <footer className="bg-[#0a0807] py-12 border-t border-white/5 relative z-10 snap-start">
       <div className="container mx-auto px-10 flex flex-col md:flex-row justify-between items-center text-xs font-medium text-white/40">
         <div className="mb-8 md:mb-0 cursor-pointer group">
           <span className="font-serif text-lg text-white/80 italic font-bold tracking-[0.06em]">
