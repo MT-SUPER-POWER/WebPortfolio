@@ -3,21 +3,21 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ArrowRight, Play, ShoppingCart, CreditCard, BarChart2, Search, ChevronDown, CheckCircle2 } from 'lucide-react';
 
-// ===== Figma Assets (2026 最新云端无损图源) =====
-const imgS1Bg = "https://www.figma.com/api/mcp/asset/d50c9d64-a656-4bac-90c0-26a53c62b863";
-const imgS1Right = "https://www.figma.com/api/mcp/asset/8857407d-4aaa-4dda-b3bc-9c2502765fd4";
-const imgS1Left = "https://www.figma.com/api/mcp/asset/37282547-a47f-4e8b-8c44-fd05d46dfec0";
-const imgS2Bg = "https://www.figma.com/api/mcp/asset/60d01b80-aed4-4473-9cff-a15297916bfc";
-const imgS2Venus = "https://www.figma.com/api/mcp/asset/b5a4e687-5a9b-4a9a-b1f8-991f54a40b18";
-const imgS2Angel = "https://www.figma.com/api/mcp/asset/d2f227d2-867d-4b53-9567-6a15f8815cd0";
-const imgS3Bg = "https://www.figma.com/api/mcp/asset/54623382-3e1b-4f40-baa0-9eea40ad665b";
-const imgS4Bg = "https://www.figma.com/api/mcp/asset/bc6d2c5f-c2e4-4690-8687-39305bfc5f1d";
+// ===== Assets (local) =====
+const imgS1Bg = "/landing/bg-section1.png";
+const imgS1Right = "/landing/person-right-s1.png";
+const imgS1Left = "/landing/person-left-s1.png";
+const imgS2Bg = "/landing/bg-section2.png";
+const imgS2Venus = "/landing/venus.png";
+const imgS2Angel = "/landing/angel.png";
+const imgS3Bg = "/landing/bg-section3.png";
+const imgS4Bg = "/landing/bg-section4.png";
 const imgS4Island1 = "/landings/section4/island 1.png";
 const imgS4Island2 = "/landings/section4/island 2.png";
 const imgS4Island3 = "/landings/section4/island 3.png";
 const imgS4Island4 = "/landings/section4/island 4.png";
-const imgS5Bg = "https://www.figma.com/api/mcp/asset/8ed26fc0-da69-4de3-81a3-fda51d1d8a76";
-const imgS5Main = "https://www.figma.com/api/mcp/asset/04cd5b03-6ba7-4f64-8018-3cd2df44f4d5";
+const imgS5Bg = "/landing/bg-section5.png";
+const imgS5Main = "/landing/main-figure.png";
 
 // ===== Configs & Data =====
 const NAV_LINKS = ['Editions', 'Solutions', 'Resources', 'Developers', 'Company', 'Pricing'];
@@ -286,46 +286,39 @@ export default function App() {
           <div className="absolute left-[86%] top-[39%] h-[18%] w-[13%] rounded-full bg-[#ff2f7a]/20 blur-2xl mix-blend-screen reveal-item reveal-scale delay-700" />
         </div>
 
-        {/* 极致排版：左对齐 */}
-        <div className="absolute inset-0 z-20 pointer-events-none container mx-auto px-10 md:px-14 flex items-center">
-          <div className="max-w-[26rem] flex flex-col justify-between h-[82svh] pt-[12svh] pb-[16svh] pointer-events-auto">
-
-            {/* 标题与描述 */}
-            <div className="reveal-item reveal-up delay-200">
-              <div className="flex items-center gap-4 mb-6">
-                <span className="font-sans text-[9px] font-bold tracking-[0.35em] uppercase text-amber-500/50">Summer 2026</span>
-                <span className="h-px flex-1 bg-gradient-to-r from-amber-500/20 to-transparent" />
-              </div>
-              <h1
-                className="font-serif text-[clamp(4.25rem,6.2vw,7.25rem)] leading-[0.82] text-[#fff8ea] drop-shadow-[0_18px_40px_rgba(0,0,0,0.55)] select-none"
-                style={{ letterSpacing: '-0.04em' }}
-              >
-                <span className="italic font-light">The</span><br />
-                Hellenic<br />
-                <span className="italic font-light">Edit</span>
-              </h1>
-              <div className="flex items-center gap-3 mt-8 mb-4">
-                <span className="w-8 h-px bg-amber-400/40" />
-                <span className="font-sans text-[11px] font-semibold tracking-[0.25em] uppercase text-amber-200/60">Edition N°1</span>
-              </div>
-              <p className="max-w-[16rem] text-sm md:text-[15px] font-light leading-relaxed text-[#f4e8d3]/70 tracking-wide">
-                Timeless taste meets<br />modern discovery.
-              </p>
+        {/* Hero 左排版 */}
+        <div className="absolute inset-0 z-20 pointer-events-none container mx-auto px-8 md:px-16 flex items-center">
+          <div className="pointer-events-auto reveal-item reveal-up delay-200 max-w-[34rem] ml-0 md:ml-2">
+            <div className="flex items-center gap-4 mb-8">
+              <span className="font-sans text-[9px] font-bold tracking-[0.35em] uppercase text-amber-500/50">Summer 2026</span>
+              <span className="h-px flex-1 bg-gradient-to-r from-amber-500/20 to-transparent" />
             </div>
-
-            {/* 探索按钮 */}
-            <div className="reveal-item reveal-up delay-300">
+            <h1
+              className="font-serif text-[clamp(4.5rem,7vw,8rem)] leading-[0.82] text-[#fff8ea] drop-shadow-[0_20px_50px_rgba(0,0,0,0.6)] select-none"
+              style={{ letterSpacing: '-0.04em' }}
+            >
+              <span className="italic font-light">The</span><br />
+              Hellenic<br />
+              <span className="italic font-light">Edit</span>
+            </h1>
+            <div className="flex items-center gap-4 mt-10 mb-5">
+              <span className="w-10 h-px bg-amber-400/40" />
+              <span className="font-sans text-[11px] font-semibold tracking-[0.25em] uppercase text-amber-200/60">Edition N°1</span>
+            </div>
+            <p className="max-w-[20rem] text-sm md:text-base font-light leading-relaxed text-[#f4e8d3]/70 tracking-wide">
+              Timeless taste meets modern discovery.
+            </p>
+            <div className="mt-10">
               <button
                 type="button"
-                className="group flex items-center gap-3.5 rounded-full border border-white/20 bg-black/15 py-2 pl-2 pr-6 text-xs font-semibold text-white/90 shadow-[0_15px_40px_rgba(0,0,0,0.3)] backdrop-blur-md transition-all duration-500 hover:border-white/40 hover:bg-white/10 hover:text-white hover:scale-105 active:scale-95"
+                className="group flex items-center gap-3.5 rounded-full border border-white/20 bg-black/15 py-2.5 pl-2.5 pr-7 text-xs font-semibold text-white/90 shadow-[0_15px_40px_rgba(0,0,0,0.3)] backdrop-blur-md transition-all duration-500 hover:border-white/40 hover:bg-white/10 hover:text-white hover:scale-105 active:scale-95"
               >
-                <span className="flex size-8 items-center justify-center rounded-full border border-white/25 bg-white/10 transition-transform duration-500 group-hover:scale-110">
-                  <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+                <span className="flex size-9 items-center justify-center rounded-full border border-white/25 bg-white/10 transition-transform duration-500 group-hover:scale-110">
+                  <ArrowRight size={14} />
                 </span>
                 <span className="tracking-[0.18em] uppercase text-[10px]">Explore the Edit</span>
               </button>
             </div>
-
           </div>
         </div>
 
