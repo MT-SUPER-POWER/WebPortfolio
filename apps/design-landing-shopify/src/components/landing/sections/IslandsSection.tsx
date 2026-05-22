@@ -43,7 +43,11 @@ export function IslandsSection() {
             <img
               src={pos.img}
               alt=""
-              className="w-full h-full object-contain opacity-80 mix-blend-luminosity"
+              className="w-full h-full object-contain opacity-80 mix-blend-luminosity animate-island-float"
+              style={{
+                animationDuration: `${4.5 + i * 0.8}s`,
+                animationDelay: `${i * 0.45}s`,
+              }}
             />
           </div>
         ))}

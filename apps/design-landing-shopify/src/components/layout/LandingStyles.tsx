@@ -67,6 +67,14 @@ export function LandingStyles() {
         .animate-float-rotate-left { animation: float-rotate-left 6s ease-in-out infinite; }
         .animate-float-rotate-right { animation: float-rotate-right 7.5s ease-in-out infinite; }
 
+        @keyframes island-float {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-14px); }
+        }
+        .animate-island-float {
+          animation: island-float ease-in-out infinite;
+        }
+
         .glass-panel {
           background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.005) 100%);
           backdrop-filter: blur(30px);

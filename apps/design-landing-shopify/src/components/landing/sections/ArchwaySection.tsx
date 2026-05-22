@@ -19,13 +19,13 @@ export function ArchwaySection() {
           muted
           playsInline
           onEnded={() => setVideoPlaying(false)}
-          className={`w-full h-full object-cover transition-all duration-1000 ${videoPlaying ? "opacity-90 mix-blend-lighten" : "opacity-60 mix-blend-normal grayscale-[18%]"}`}
+          className={`w-full h-full object-cover transition-all duration-1000 ${videoPlaying ? "opacity-90 mix-blend-lighten" : "opacity-70 mix-blend-normal grayscale-[10%]"}`}
         >
           <source src={videoS3Film} type="video/mp4" />
         </video>
       </div>
       {!videoPlaying && (
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0a0807] via-transparent to-[#0a0807]/55 z-[1]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0a0807]/85 via-transparent to-[#0a0807]/30 z-[1]" />
       )}
 
       <div className="absolute inset-0 container mx-auto px-10 flex items-center pointer-events-none z-20">
